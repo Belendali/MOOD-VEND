@@ -20,7 +20,7 @@ out.width=2048;out.height=1800;document.body.append(out)
 const ctx=out.getContext('2d')
 function label(text,x,y,size,col=black,align='left'){
  ctx.fillStyle=col;ctx.textAlign=align;ctx.textBaseline='middle'
- ctx.font='bold '+size+'px "Helvetica Neue", "PingFang SC", sans-serif'
+ ctx.font='600 '+size+'px MVdisplay, MVlabel, sans-serif'
  ctx.fillText(text,x,y)
 }
 window.showSet=k=>{

@@ -57,7 +57,7 @@ function controls(){
  if(!cursor.hidden&&cursor.style.transform)placeCursor()
  $('back').hidden=busy||home||state==='tear';$('collection').hidden=busy||!home
  $('viewAll').hidden=returnToBook
- $('back').querySelector('span').textContent=looking&&returnToBook?ui.return:ui.back
+ $('back').setAttribute('aria-label',looking&&returnToBook?ui.return:ui.back)
  $('reveal').hidden=$('rotate').hidden=!looking
  $('studio').hidden=!looking&&state!=='tear'
  document.body.classList.toggle('show',looking)
@@ -234,14 +234,17 @@ async function vend(){
 }
 function frameStudio(offset=1){
  const small=mobile(),a=innerWidth/innerHeight
- const h=small?Math.max(2.42,toyWidth*1.17/a):Math.max(1.48,toyWidth*2.24/a)
+ const h=small?Math.max(2.56,toyWidth*1.17/a):Math.max(1.48,toyWidth*2.24/a)
  studioCam.position.set(0,.75,h/(2*Math.tan(PI/15)))
  studioCam.lookAt(0,.49,0)
  studioCam.setViewOffset(innerWidth,innerHeight,small?0:innerWidth*.21*offset,small?innerHeight*.162*offset:0,innerWidth,innerHeight)
 }
 function prepareToy(i){
  const bounds=figs[i].geometry.boundingBox
- toyWidth=2*Math.max(bounds.max.x,-bounds.min.x,bounds.max.z,-bounds.min.z)
+ // H03's feet extend well past the ring. Centre the turning axis between
+ // the heel of the float and the toes, without moving the machine samples.
+ base.position.z=i===23?-(bounds.max.z+bounds.min.z)/2:0
+ toyWidth=2*Math.max(bounds.max.x,-bounds.min.x,bounds.max.z+base.position.z,-bounds.min.z-base.position.z)
  const k=Math.floor(i/3)
  document.body.style.setProperty('--accent',pop[k])
  document.body.style.setProperty('--wash',['#e5b578','#e5a4a3','#96c9bb','#adcced','#c8aedb','#f5bc8e','#f3b3bd','#bee098'][k])

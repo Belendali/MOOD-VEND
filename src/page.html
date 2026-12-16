@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#102833">
 <title>MOOD VEND · Blind Box Vending Machine</title>
 <style>
+/* OFFLINE_FONTS */
 :root{--ink:#102733;--paper:#fff4d9;--gold:#ffbf22;--accent:#ffa792;--t:clamp(16px,2.75vw,38px);font-family:"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);font-synthesis:weight}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;background:#122531}
@@ -96,10 +97,6 @@ h1{margin:25px 0 14px;font-size:clamp(31px,4.3vw,67px);line-height:1.17;letter-s
 /* Language control and localized text */
 .language{gap:5px;padding:0 14px;font-size:13px;font-weight:800;line-height:1;flex-shrink:0}
 .language svg{width:19px;height:19px;margin-right:3px;stroke-width:1.65}
-.language i{font-weight:400;opacity:.5;font-style:normal}
-.language span{opacity:.74}
-html:lang(en) .language .en,html:lang(zh) .language .zh{opacity:1;color:var(--active-lang,var(--gold))}
-body.show{--active-lang:#b13514}
 #loader p{font-family:"Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif}
 html:lang(en) .tag,html:lang(en) #stamp{letter-spacing:0}
 html:lang(en) #rotate{letter-spacing:.015em}
@@ -209,6 +206,35 @@ html:lang(zh) #bookTitle{font-family:inherit;letter-spacing:-.035em;font-size:cl
 body[data-step="tear"] #guideCursor svg{animation:pullRight 1.1s ease-in-out infinite}
 @keyframes pullRight{0%,100%{transform:translate(3px,5px)}53%{transform:translate(27px,1px)}}
 @media(prefers-reduced-motion:reduce){body[data-step="tear"] #guideCursor svg{animation:none}}
+/* A common type scale for the machine, the collectible and the tabletop. */
+:root{
+ --reading:MVbody,MVtext,"PingFang SC","Microsoft YaHei",sans-serif;
+ --label-face:MVdisplay,MVlabel,"PingFang SC","Microsoft YaHei",sans-serif;
+ --headline:MVdisplay,MVheading,MVlabel,"PingFang SC","Microsoft YaHei",sans-serif;
+ font-family:var(--reading);font-synthesis:none
+}
+button,.tag,#stamp,#sticker,#score,#bookCount,#lite strong{
+ font-family:var(--label-face);font-weight:600;letter-spacing:.015em
+}
+#bookTitle,html:lang(zh) #bookTitle,h1,#lite h2{
+ font-family:var(--headline);font-weight:900;letter-spacing:.015em;line-height:1.18
+}
+html:lang(en) h1,html:lang(en) #lite h2,html:lang(en) #bookTitle{letter-spacing:.012em;line-height:1.10}
+#rotate,#guide,#quote,#lite p,#progress,#notice{font-family:var(--reading);font-weight:620;letter-spacing:.02em}
+#rotate,#guide{font-family:MVbody,MVlabel,sans-serif}
+#quote{line-height:1.58;letter-spacing:.032em}
+#sticker,#score,#bookCount{letter-spacing:.035em}
+#sticker{font-size:1.18em;line-height:1}
+#cards small,#cards .got small{font-family:MVbody,MVlabel,sans-serif;font-weight:620;letter-spacing:.01em}
+#language,#back{width:42px;flex:none;padding:0}
+#back svg,#language svg,#bookLanguage svg,body.show .language svg{display:block;width:21px;height:21px;margin:0}
+#bookLanguage{width:41px;padding:0}
+@media(max-aspect-ratio:9/10){
+ #language,#back{width:38px}
+ #reveal{padding-top:5px;padding-bottom:8px}
+}
+@media(max-width:620px),(max-height:570px){#bookLanguage{width:34px}}
+@media(max-height:640px) and (min-aspect-ratio:9/10){#language,#back{width:35px}}
 </style>
 </head>
 <body>
@@ -216,12 +242,11 @@ body[data-step="tear"] #guideCursor svg{animation:pullRight 1.1s ease-in-out inf
 <canvas id="stage" aria-label="Drag to look around. Tap a figure to select its series."></canvas>
 <div id="vignette"></div>
 <header>
-<button id="back" hidden><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span>Machine</span></button>
+<button id="back" hidden><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
 <button id="sound" aria-label="Sound effects" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path id="waves" d="M16 9q3 3 0 6m3-9q6 6 0 12"/><path id="mute" d="m16 9 6 6m0-6-6 6"/></svg></button>
 <button id="collection"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg><span id="collectionLabel">Collection</span><span id="score">0/24</span></button>
 <button id="language" class="language" aria-label="Switch to Chinese">
 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.7"/><ellipse cx="12" cy="12" rx="4.2" ry="9.7"/><path d="M2.5 12h19"/></svg>
-<span class="zh" lang="zh-Hans">中</span><i>/</i><span class="en" lang="en">EN</span>
 </button>
 </header>
 <button id="guideCursor" hidden>

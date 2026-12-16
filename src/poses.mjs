@@ -542,16 +542,47 @@ export function expanded(root,i,hood,expr){
    mesh(a,new T.TorusGeometry(.411,.211,22,12,TAU/16+.0004),j%2?coral:cream)
   }
   ring(ringRoot,0xe57e73,0,0,0,.619,.011,64).rotation.x=PI/2
-  for(let s of sides){
-    arm(g,skin,s,[s*.388,.303,.01],[s*.549,.202,.094],skin)
-    limb(g,skin,[[s*.106,.126,.059,.107],[s*.143,.24,.29,.11],[s*.149,.298,.467,.113],[s*.159,.249,.591,.082]])
-    let f=group(g,s*.157,.206,.614);f.rotation.z=.119*s
-    oval(f,skin,0,.007,-.028,.105,.148,.074)
-    oval(f,mint,0,.016,-.013,.119,.072,.079)
-    const sandal=group(f)
-    sandal.rotation.x=-PI/2
-    sole(sandal,cream,-.086,0,.116,.17)
-    oval(f,0xe0a754,0,.011,.086,.036,.037,.004)
+  // Model the seated pose in the float's frame. The torso leans back, but
+  // the ankles are set by the shins, independent of the pitch of the chest.
+  for(const s of sides){
+   // Let each palm settle into the curved top of the inflatable.
+   limb(root,skin,[
+    [s*.161,.617,-.098,.074],[s*.265,.625,-.091,.101],
+    [s*.397,.578,-.043,.096],[s*.482,.516,.021,.078],
+    [s*.516,.471,.069,.069],[s*.525,.461,.105,.074],
+    [s*.524,.458,.154,.052],[s*.521,.457,.177,0]
+   ],30)
+   oval(root,skin,s*.469,.468,.12,.038,.037,.041)
+   const lift=s<0?.068:0
+   const ankle=V(s*.194,.386+lift,.703-lift*.46)
+   limb(root,skin,[
+    [s*.112,.364,.05,.102],
+    [s*.136,.469,.189,.112],
+    [s*.157,.558+lift*.45,.319,.109],
+    [s*.164,.576+lift*.55,.397,.101],
+    [s*.169,.527+lift*.83,.506,.093],
+    [s*.182,.447+lift,.611,.085],
+    [...ankle.toArray(),.066]
+   ],33,20)
+   // +Z runs from the heel to the toes. Rotate the entire sandal with the foot.
+   const foot=group(root,...ankle.toArray())
+   foot.rotation.set(s<0?-.74:-.55,s*.185,-s*.13,'YXZ')
+   oval(foot,skin,0,.009,-.005,.078,.079,.085)
+   oval(foot,skin,0,.006,.066,.094,.066,.133)
+   sole(foot,cream,-.101,.056,.109,.163)
+   const strap=lathe(foot,mint,0,0,.101,[
+    [0,-.051],[.091,-.051],[.1,-.047],[.106,-.036],
+    [.106,.036],[.1,.047],[.091,.051],[0,.051]
+   ],32)
+   strap.rotation.x=PI/2
+   const vertices=strap.geometry.attributes.position
+   for(let j=0;j<vertices.count;j++){
+    const z=vertices.getZ(j)
+    vertices.setZ(j,z>0?Math.min(.037,z):z*.83)
+   }
+   strap.geometry.computeVertexNormals()
+   drum(foot,cream,0,.087,.105,.032,.034,.012,22)
+   oval(foot,yellow,0,.095,.105,.024,.009,.024)
   }
  }
 }
