@@ -1,0 +1,24 @@
+.DS_Store
+node_modules/
+.drafts/
+*.zip
+*.log
+.env
+.env.*
+
+# Local art references and generated GLB exports
+/design/
+/models/
+
+# Only curated preview assets belong in the public repository.
+/preview/*
+!/preview/details/
+!/preview/start.png
+!/preview/collection.png
+!/preview/complete.png
+!/preview/24.png
+!/preview/tear.png
+!/preview/tomato.png
+!/preview/tomato-side.png
+!/preview/tear.mp4
+!/preview/MOOD-VEND.mp4

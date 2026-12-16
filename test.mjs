@@ -1,0 +1,91 @@
+import { chromium } from 'playwright'
+import { pathToFileURL } from 'node:url'
+import assert from 'node:assert/strict'
+const b=await chromium.launch({channel:'chrome',headless:true})
+try{
+const mob=process.argv.includes('--mobile'),prefix=mob?'phone-':''
+const p=await b.newPage({viewport:mob?{width:390,height:844}:{width:1440,height:910},hasTouch:mob,offline:true})
+let errors=[]
+p.on('console',m=>{if(m.type()==='error'||/INVALID|Shader Error/.test(m.text())){if(!errors.length)console.log(m.text().slice(0,1100));errors.push(m.text())}})
+p.on('pageerror',e=>{console.log('Error',e);errors.push(String(e))})
+p.setDefaultTimeout(30000)
+const start=Date.now();await p.goto(pathToFileURL('index.html').href);await p.waitForSelector("#loader.done",{state:"attached"});console.log("ready",Date.now()-start)
+const sleep=t=>p.waitForTimeout(t)
+const shot=async s=>{await sleep(300);await p.screenshot({path:'preview/'+prefix+s+'.png'});console.log(s)}
+const click=async id=>p.locator(id).click()
+const wait=async name=>p.waitForSelector('body[data-step="'+name+'"][data-busy="false"]')
+const aim=async()=>{
+ const {x,y}=await p.locator('#guideCursor').boundingBox()
+ assert.ok(x>0&&y>0,'visible fingertip')
+ if(mob)await p.touchscreen.tap(x+6,y+6)
+ else await p.mouse.click(x+8,y+5)
+}
+await wait('wide');await sleep(805);await shot('start')
+assert.equal(await p.locator('#filter,#choose,#photo,#bottom,#action,#tabs').count(),0)
+await click('#collection')
+assert.equal(await p.locator('#cards button:disabled').count(),24)
+assert.equal(await p.innerText('#bookCount'),'0 / 24')
+const locked=await p.locator('#cards button').nth(13).boundingBox()
+if(mob)await p.touchscreen.tap(locked.x+locked.width/2,locked.y+locked.height/2)
+else await p.mouse.click(locked.x+locked.width/2,locked.y+locked.height/2)
+assert.ok(await p.locator('#book[open]').count())
+await click('#close')
+if(mob)await p.touchscreen.tap(112,394)
+else await p.mouse.click(549,442)
+assert.equal(await p.locator('body').getAttribute('data-series'),'E')
+await aim();await wait('coin');await shot('insert')
+await p.mouse.click(25,Math.round(p.viewportSize().height*.85))
+assert.equal(await p.locator('body').getAttribute('data-busy'),'false')
+if(!mob){
+ const {x,y}=await p.locator('#guideCursor').boundingBox()
+ await p.mouse.move(x,y);await p.mouse.down();await p.mouse.move(772,373,{steps:8});await p.mouse.up()
+}
+else await aim()
+await wait('twist');await shot('turn')
+if(!mob){
+ const {x,y}=await p.locator('#guideCursor').boundingBox()
+ const drag=async a=>p.mouse.move(x+90*(Math.cos(a)-Math.cos(-.66)),y+90*(Math.sin(a)-Math.sin(-.66)))
+ await drag(-.66);await p.mouse.down()
+ for(let i=1;i<=11;i++)await drag(-.66+i*.29)
+ await p.mouse.up()
+}
+else await aim()
+await wait('chute');await shot('box')
+await aim();await wait('tear')
+assert.equal(await p.innerText('#score'),'0/24')
+assert.ok(await p.locator('#stationBlur').count())
+if(!mob){
+ const {x,y}=await p.locator('#guideCursor').boundingBox()
+ await p.mouse.move(x,y);await p.mouse.down()
+ await p.mouse.move(x+433,y-48,{steps:22})
+ await shot('tear')
+ await p.mouse.up()
+}
+// On mobile let the automatic opening finish after the hint.
+await p.waitForSelector('body.show')
+assert.equal(await p.locator('#stationBlur').count(),0)
+await sleep(760);await shot('prize')
+assert.equal(await p.innerText('#setName'),'Desk Life')
+const sticker=await p.innerText('#sticker'),name=await p.innerText('#title')
+await click('#language')
+assert.equal(await p.innerText('#setName'),'工位求生')
+assert.equal(await p.innerText('#sticker'),sticker)
+await click('#language')
+assert.equal(await p.innerText('#score'),'1/24')
+await click('#viewAll');await sleep(1420);await shot('album');await click('#bookLanguage')
+assert.equal(await p.innerText('#bookLabel'),'玩偶图鉴')
+await click('#bookLanguage');assert.equal(await p.locator('#cards button').count(),24);assert.equal(await p.locator('#cards button:enabled').count(),1)
+assert.equal(await p.innerText('#cards button:enabled small'),name)
+if(mob)await p.locator('#cards button:enabled').tap()
+else await click('#cards button:enabled')
+assert.equal(await p.innerText('#sticker'),sticker)
+await shot('model');await p.mouse.click(mob?195:420,mob?268:423)
+assert.equal(await p.innerText('#score'),'1/24')
+await click('#back');await p.waitForSelector('#book[open]');await click('#close')
+await click('#language')
+await p.reload();await p.waitForSelector('#loader.done',{state:'attached'});assert.equal(await p.innerText('#score'),'1/24')
+assert.equal(await p.locator('#guideCursor').getAttribute('aria-label'),'靠近投币口')
+await sleep(500);await shot('zh')
+assert.deepEqual(errors,[])
+console.log('Passed '+prefix)
+}finally{await b.close()}

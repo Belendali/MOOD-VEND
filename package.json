@@ -1,0 +1,27 @@
+{
+  "name": "mood-vend",
+  "version": "1.0.0",
+  "description": "MOOD VEND · 青年状态贩售机",
+  "scripts": {
+    "test": "node test.mjs && node test.mjs --mobile",
+    "build": "node build.mjs",
+    "compress": "node compress.mjs",
+    "bake": "node bake.mjs && node bake.mjs --shelf",
+    "perf": "node performance.mjs",
+    "models": "node export.mjs",
+    "film": "node film.mjs",
+    "review": "node build.mjs --test && node check.mjs"
+  },
+  "type": "commonjs",
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "playwright": "^1.66.0",
+    "three": "^0.170.0",
+    "three-mesh-bvh": "^0.8.3"
+  },
+  "devDependencies": {
+    "@ffmpeg-installer/ffmpeg": "^1.1.0",
+    "gltf-validator": "^2.0.0-dev.3.10"
+  },
+  "private": true
+}
