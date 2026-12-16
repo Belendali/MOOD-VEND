@@ -2,7 +2,7 @@
 
 一台放在通勤路上的盲盒机，装着 24 个年轻人的日常瞬间。有人在地铁里做辞职的梦，有人笑容还在岗，有人想替自己多留五分钟。
 
-**[打开互动作品 · Play in browser](https://belendali.github.io/MOOD-VEND/)**　·　[观看 28 秒演示](https://belendali.github.io/MOOD-VEND/preview/MOOD-VEND.mp4)　·　[开盒近景](https://belendali.github.io/MOOD-VEND/preview/tear.mp4)
+**[打开互动作品 · Play in browser](https://belendali.github.io/MOOD-VEND/)**　·　[观看 28 秒演示](https://belendali.github.io/MOOD-VEND/preview/MOOD-VEND.mp4)　·　[投币到出货](https://belendali.github.io/MOOD-VEND/preview/mechanics.mp4)　·　[开盒近景](https://belendali.github.io/MOOD-VEND/preview/tear.mp4)
 
 [![MOOD VEND · 互动贩售机](preview/start.png)](https://belendali.github.io/MOOD-VEND/)
 
@@ -13,6 +13,7 @@
 - 机身、盲盒包装和站台使用日文与英文。界面首次打开为英文。点右上角的地球图标「中 / EN」切换中文和英文。图鉴里也能切换，允许本地存储时会记住语言。线上版和本地文件分别保存语言与收集进度。
 - 同一橱窗展示 16 款，共 4 排，每排 4 个，左右各一个系列。每个系列展出 2 款，另有 1 款只在图鉴里展示。全部 24 款都可抽取。按住拖动可以环视。点击玩偶或机身右侧对应的 A–H 按钮选择系列，再点一次恢复全系列随机。也可以按键盘 A–H 选系列。选中后，对应的货架边条变黄，机身上的系列指示灯亮起。
 - 跟着白色小手点投币口，镜头会从全景推近。把硬币拖入金属槽，或轻点硬币投币。按住旋钮上的红线顺时针转动，也可以直接点旋钮。使用键盘时，可用 Tab 聚焦引导光标并按 Enter 继续。
+- 右上角能切换静音。开启声音后，可以听到代币擦过槽口、滚进钱箱的声音。旋钮有 24 个刻度，转得越快，卡齿声越密。轻转一小段再松手，能听到更轻的回转声。机内马达停下后，挡板打开，纸盒落到托盘上，盒里的玩偶又轻轻磕了一下。
 - 点取货口的盒子，等手套捏住红色 PULL 拉片，按住向右拖就能沿虚线撕开纸封。撕到一半松手会接着撕完。也可以轻点拉片，或等约 1.5 秒自动开盒。纸封完全撕开后，外盖和两片内盖依次弹开，玩偶从盒内升起。撕纸的音效与拉片的进度同步。
 - 轻点开出的玩偶可触发摇头、转头、打盹等小动作。拖动玩偶可以查看背面，向上或向下拖动能稍微改变俯仰角。
 - 「Collection / 玩偶图鉴」将 24 款摆在灰色磨砂桌面上，每款下方只标小号名字。常规横屏每排 6 款，竖屏手机每排 4 款，宽横屏每排 8 款。首次打开时，桌面会轻转到约 48° 俯视的角度。拖动空白处可以转动整桌，滚轮或双指捏合可以放大缩小。放大后拖动空白处可以移动视野，按住 Shift 拖动可继续转动桌面。双击或双点空白处回到初始视角。也可按 + 和 − 缩放，按 0 复位。
@@ -50,5 +51,5 @@
 用 Node.js 在项目目录运行 `npm ci` 安装开发依赖。仅体验作品无需安装。每次修改后使用 `npm run build` 重建离线 HTML。如果另有本地概念图 `design/A.jpg` 至 `design/H.jpg`，可用 `npm run compress` 生成 WebP 副本。
 
 - 在 src/locale.mjs 修改日文标牌和中英文界面，在 src/catalog.mjs 修改陈列款式、中文名字和独白，在 src/figures.mjs 和 src/poses.mjs 修改造型。图鉴的灯光、旋转与脚底投影在 src/gallery.mjs，点按反应在 src/reactions.mjs。改变几何结构后，先运行 `npm run bake` 重新计算阴影，再构建网页。运行 `npm run models` 可重新导出 GLB。
-- 在 src/vendor.mjs、src/ink.mjs 和 src/station.mjs 修改机身、贴纸与环境。在 src/glove.mjs 修改手套轮廓、针织纹理、布章和手指姿势，在 src/payment.mjs 调整投币轨迹。在 src/carton.mjs 调整折盖和封条，在 src/opening.mjs 调整开盒镜头、捏合时机和玩偶出场。其余镜头在 src/stage.mjs，操作时序在 src/app.mjs，音效在 src/sound.mjs。
-- 在装有 Chrome 的机器上运行 `npm test` 可检查桌面和手机尺寸的完整流程。运行 `node verify.mjs` 检查全部款式，`npm run perf` 测试本机全景、拖动和投币时的帧率。运行 `npm run film` 可录制演示。录制时预设已收集 7 款，再抽取「分身乏术」，平时体验按所选系列随机抽取。运行 `node audit.mjs` 可以用当前造型重建四面图和检查页，逐款说明在 audit.mjs 中维护。
+- 在 src/vendor.mjs、src/ink.mjs 和 src/station.mjs 修改机身、贴纸与环境。在 src/glove.mjs 修改手套轮廓、针织纹理、布章和手指姿势，在 src/payment.mjs 调整投币轨迹。在 src/carton.mjs 调整折盖和封条，在 src/opening.mjs 调整开盒镜头、捏合时机和玩偶出场。其余镜头在 src/stage.mjs，操作时序在 src/app.mjs，在 src/foley.mjs 调整投币、旋钮和出货的立体声音效，在 src/sound.mjs 调整总音量、撕纸和提示音。
+- 在装有 Chrome 的机器上运行 `npm test` 可检查桌面和手机尺寸的完整流程。用 `node sound-test.mjs` 在 44.1 kHz 和 48 kHz 下检查音效、回转和静音。运行 `node verify.mjs` 检查全部款式，`npm run perf` 测试本机全景、拖动和投币时的帧率。运行 `npm run film` 可录制演示。录制时预设已收集 7 款，再抽取「分身乏术」，平时体验按所选系列随机抽取。运行 `node audit.mjs` 可以用当前造型重建四面图和检查页，逐款说明在 audit.mjs 中维护。

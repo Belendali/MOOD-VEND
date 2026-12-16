@@ -9,7 +9,7 @@ import {V,PI,TAU} from './shape.mjs'
 import {pop} from './ink.mjs'
 import {cx,cy,ky,bx,by} from './vendor.mjs'
 import {sets,stories,english,code,letters} from './catalog.mjs'
-import {audio,sfx,toggle} from './sound.mjs'
+import {audio,sfx,toggle,machineSound,dial,resetDial} from './sound.mjs'
 const $=id=>document.getElementById(id),canvas=$('stage'),book=$('book'),mobile=()=>innerWidth/innerHeight<=.9
 const storageKey='mood-vend.collection.v1'
 let collected=new Set()
@@ -159,7 +159,7 @@ function reset(){
  m.hatch.rotation.x=0;m.crank.rotation.z=.668;m.parcel.reset();autoTear=0
  m.indicator.color.set(0xa1ffd2)
  pay.coin.visible=pay.hand.visible=false
- slide=0;turn=0
+ slide=0;turn=0;resetDial()
 }
 async function home(toBook=false){
  if(busy)return
@@ -188,18 +188,20 @@ async function insert(){
  audio();setState('coin',true)
  let s=slide
  await run(526*(1-s)+92,p=>{slide=s+(1-s)*ease(p);pay.place(slide,0,0,0,mobile())})
- let paid=false
+ let touching=false,paid=false
  await run(603,p=>{
   let v=ease(clamp(p/.62));pay.place(1,v,ease(clamp((p-.23)/.77))*1.5,0,mobile())
-  if(!paid&&v>.51){sfx('coin');paid=true;m.indicator.color.set(0xffb525)}
+  if(!touching&&v>=.17){touching=true;machineSound('slot')}
+  if(!paid&&v>.51){machineSound('coin');paid=true;m.indicator.color.set(0xffb525)}
  })
  pay.hand.visible=pay.coin.visible=false
  await move('twist',644)
  setState('twist')
 }
 function rotateGrip(v){
- if(Math.floor(v*12)>Math.floor(turn*12))sfx('tick')
- turn=clamp(v);m.crank.rotation.z=.668-turn*TAU
+ const next=clamp(v)
+ dial(turn,next)
+ turn=next;m.crank.rotation.z=.668-turn*TAU
 }
 async function vend(){
  if(busy||state!=='twist')return
@@ -210,15 +212,21 @@ async function vend(){
  const choices=fresh.length?fresh:pool
  chosen=choices[Math.floor(Math.random()*choices.length)]
  m.setBox(Math.floor(chosen/3));m.indicator.color.set(0xa1ffd2)
- sfx('box')
+ machineSound('release')
  await move('chute',1180)
+ machineSound('flap')
  await run(384,p=>{m.hatch.rotation.x=-1.669*ease(p)})
- m.drop.visible=true
- let thud=false
+ m.drop.visible=true;machineSound('fall')
+ let landed=false,bounced=false
  await run(805,p=>{
-  const a=clamp(p/.502)
-  let y=1.303-.355*a*a+.063*Math.abs(Math.sin(clamp((p-.502)/.498)*PI*1.95))*(1-clamp((p-.502)/.498))
-  if(!thud&&a===1){thud=true;sfx('box')}
+  const a=clamp(p/.502),rebound=clamp((p-.502)/.498),phase=rebound*1.95
+  const y=1.303-.355*a*a+.063*Math.abs(Math.sin(phase*PI))*(1-rebound)
+  if(!landed&&a===1){
+   landed=true;machineSound('land')
+   // A suspended tab may resume after both collisions.
+   if(phase>=1)bounced=true
+  }
+  if(!bounced&&phase>=1){bounced=true;machineSound('bounce')}
   m.drop.position.set(bx+.182*(1-out(p)),y,-.227+ease(p)*.474)
   m.drop.rotation.set(-.12*Math.sin(p*PI),.143+.233*(1-ease(p)),-.104*(1-p)*Math.cos(9*p))
  })

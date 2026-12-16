@@ -15,7 +15,7 @@ page.on('pageerror',e=>{console.log(e);errors.push(String(e))})
 await page.addInitScript(()=>{
  // Only the movie starts with a partly collected set. F03 is already owned.
  localStorage.setItem('mood-vend.collection.v1','[1,4,8,10,17,19,21]')
- const samples=new OfflineAudioContext(1,44100*28,44100)
+ const samples=new OfflineAudioContext(2,44100*28,44100)
  window.mvSound=samples
  window.AudioContext=class{
   get sampleRate(){return samples.sampleRate}
@@ -106,14 +106,22 @@ for(let f=0;f<total;f++){
 video.stdin.end()
 if((await once(video,'exit'))[0]!==0) throw Error('Encoder failure')
 const pcm=await page.evaluate(async ()=>{
- const a=await window.mvSound.startRendering(),x=new Uint8Array(a.getChannelData(0).buffer)
+ const a=await window.mvSound.startRendering()
+ const stereo=new Float32Array(a.length*2)
+ for(let i=0;i<2;i++){
+  const ch=a.getChannelData(i)
+  for(let j=0;j<a.length;j++)stereo[2*j+i]=ch[j]
+ }
+ const x=new Uint8Array(stereo.buffer)
  let s='';for(let j=0;j<x.length;j+=8192)s+=String.fromCharCode(...x.subarray(j,j+8192))
  return btoa(s)
 })
 fs.writeFileSync(folder+'/audio.raw',Buffer.from(pcm,'base64'))
-execFileSync(ffmpeg.path,['-v','error','-y','-i',folder+'/film.mp4','-f','f32le','-ar','44100','-ac','1','-i',folder+'/audio.raw','-c:v','copy','-c:a','aac','-b:a','160k','-af','volume=2','-movflags','+faststart','preview/MOOD-VEND.mp4'])
-// A short cut for reviewing just the pull tab and the reveal.
-execFileSync(ffmpeg.path,['-v','error','-y','-ss','10.75','-i','preview/MOOD-VEND.mp4','-t','6.75','-c:v','libx264','-crf','15','-pix_fmt','yuv420p','-c:a','aac','-b:a','160k','-movflags','+faststart','preview/tear.mp4'])
+execFileSync(ffmpeg.path,['-v','error','-y','-i',folder+'/film.mp4','-f','f32le','-ar','44100','-ac','2','-i',folder+'/audio.raw','-c:v','copy','-c:a','aac','-b:a','192k','-af','volume=2','-movflags','+faststart','preview/MOOD-VEND.mp4'])
+// Frame-aligned cuts for auditioning the mechanism and inspecting the tear.
+for(const [name,start,frames] of [['mechanics',98,165],['tear',258,162]]){
+ execFileSync(ffmpeg.path,['-v','error','-y','-ss',String(start/fps),'-i','preview/MOOD-VEND.mp4','-t',String(frames/fps),'-c:v','libx264','-crf','15','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-movflags','+faststart','preview/'+name+'.mp4'])
+}
 console.log('Done')
 fs.rmSync(folder,{recursive:true})
 }finally{video.stdin.end();await b.close()}
