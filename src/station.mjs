@@ -48,22 +48,23 @@ function poster(k){
  return t
 }
 export function station(sc,extension=0){
- const wall=tiles(false);wall.repeat.set(6,2)
- flat(sc,mat(0xffffff,.38,.02,{map:wall,bumpMap:wall,bumpScale:.011}),0,5.86,-2.264,35.16,11.72)
- const floor=tiles(true);floor.repeat.set(6,3)
- const f=flat(sc,mat(0xa5b5bc,.45,.06,{map:floor,bumpMap:floor,bumpScale:.016}),0,0,6,40,20);f.rotation.x=-PI/2
+ // Cover the outer edge of the approach on wide screens at the original tile density.
+ const wall=tiles(false);wall.repeat.set(12,3)
+ flat(sc,mat(0xffffff,.38,.02,{map:wall,bumpMap:wall,bumpScale:.011}),0,8.79,-2.264,70.32,17.58)
+ const floor=tiles(true);floor.repeat.set(12,5)
+ const f=flat(sc,mat(0xa5b5bc,.45,.06,{map:floor,bumpMap:floor,bumpScale:.016}),0,0,6,80,100/3);f.rotation.x=-PI/2
  const rail=mat(0x10424a,.46,.32),iron=mat(0x627575,.39,.58),dark=mat(0x193c45,.48,.56)
- box(sc,rail,0,.21,-2.21,32,.411,.17,.02)
- for(let y of [2.58,2.95])box(sc,rail,0,y,-2.24,29,.24,.059,.014)
- box(sc,0xf8aa26,0,2.755,-2.244,29,.083,.053)
+ box(sc,rail,0,.21,-2.21,70,.411,.17,.02)
+ for(let y of [2.58,2.95])box(sc,rail,0,y,-2.24,70,.24,.059,.014)
+ box(sc,0xf8aa26,0,2.755,-2.244,70,.083,.053)
  for(let x of [-6.51-extension,-6.24-extension,3.24,3.64,6.84]){
  let r=x===3.64?.135:.074
- drum(sc,dark,x,5.7,-2.062,r,r,11.4,20)
+ drum(sc,dark,x,8.8,-2.062,r,r,17.6,20)
  for(let y of [.5,2.01,4.65,6.7,8.8]){
  box(sc,iron,x,y,-2.16,r*3,.121,.19,.026);drum(sc,iron,x,y,-2.062,r+.019,r+.019,.115,24)
  }
  }
- for(let y of [6.92,7.2])box(sc,dark,0,y,-2.122,35,.095,.172,.03)
+ for(let y of [6.92,7.2])box(sc,dark,0,y,-2.122,70,.095,.172,.03)
  const sign=group(sc,5.32,5.33,-2.016)
  box(sign,rail,0,0,0,2.55,1,.206,.054)
  print(sign,board(900,320,'#053f38',c=>{
@@ -94,6 +95,11 @@ export function station(sc,extension=0){
  c.filter='blur(8px)'
  c.drawImage(mask,0,0,w,h)
  c.filter='none'
+ const fade=c.createLinearGradient(0,0,w,0)
+ fade.addColorStop(0,'transparent');fade.addColorStop(.12,'black')
+ fade.addColorStop(.88,'black');fade.addColorStop(1,'transparent')
+ c.globalCompositeOperation='destination-in'
+ solid(c,fade,0,0,w,h)
  })
  flat(sc,light(0xffffff,{map:shade,transparent:true,depthWrite:false}),0,4.06,-1.705,18.2,9.1)
  let s=flat(sc,light(0x061e2c,{map:shadowTexture(),transparent:true,opacity:.94,depthWrite:false}),.26-extension/2,3.04,-1.64,8.3+extension,10)
@@ -105,6 +111,6 @@ export function station(sc,extension=0){
  ball(p,iron,0,1.665,0,.09)
  let handle=drum(p,iron,0,1.66,0,.074,.074,6,24);handle.rotation.z=PI/2;handle.position.x=j?3:-3
  }
- let strip=flat(sc,mat(0xc8893b,.72),0,.005,2.32,28,.5);strip.rotation.x=-PI/2
- for(let i=-2;i<=2;i++)box(sc,0xd19b48,0,.014,2.32+i*.096,28,.026,.057,.011)
+ let strip=flat(sc,mat(0xc8893b,.72),0,.005,2.32,70,.5);strip.rotation.x=-PI/2
+ for(let i=-2;i<=2;i++)box(sc,0xd19b48,0,.014,2.32+i*.096,70,.026,.057,.011)
 }

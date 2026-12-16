@@ -33,6 +33,34 @@ function updateScore(){
  $('bookCount').textContent=collected.size+' / '+stories.length
 }
 const cursor=$('guideCursor')
+const reducedMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)')
+let arrival=reducedMotion?.matches?null:{time:0,orbit:true}
+function endArrival(reset=false){
+ if(!arrival)return
+ arrival=null
+ if(reset)pose=views.wide.slice()
+ cursor.style.opacity=''
+}
+// The orbit leads the push, then the framing settles on the original wide shot.
+// Scale both frustum limits so the push is visible even on tall phone screens.
+function advanceArrival(dt){
+ if(!arrival)return
+ if(!grab)arrival.time+=dt
+ const t=clamp(arrival.time/2.35)
+ if(t>=1||reducedMotion?.matches){endArrival(true);return}
+ const arc=arrival.orbit?1-ease(clamp(t/.9)):0
+ const distance=1-ease(clamp((t-.045)/.955))
+ const [x,y,z,h,yaw,tilt,w]=views.wide
+ const pan=.055+.955*clamp((innerWidth/innerHeight-.65)/.9)
+ pose[0]=x-pan*arc
+ pose[1]=y-.32*distance+.135*Math.sin(PI*t)**2
+ pose[2]=z
+ pose[3]=h*(1+.31*distance)
+ pose[4]=yaw+.368*arc
+ pose[5]=tilt-.127*arc
+ pose[6]=w*(1+.31*distance)
+ cursor.style.opacity=document.activeElement===cursor?'1':String(ease(clamp((t-.64)/.26)))
+}
 function actionLabel(){
  const active=state==='wide'&&selection>=0
  cursor.setAttribute('aria-label',(active?ui.sets[selection]+' · ':'')+(ui.action[state]||ui.next))
@@ -82,6 +110,7 @@ function labelCards(){
 }
 function album(){
  if(busy||book.open)return
+ endArrival(true)
  grab=null;reaction?.settle()
  display??=gallery(r,figs,prize.environment,$('models'),cards,preview)
  labelCards()
@@ -146,6 +175,8 @@ function run(ms,fn){
  })
 }
 function move(k,time){
+ // A tap mid-entry continues to the coin from the current camera position.
+ endArrival()
  let from=pose.slice(),to=views[k],prevAz=az,prevEl=el
  cameraKey=k
  return run(time,p=>{
@@ -351,6 +382,11 @@ canvas.addEventListener('pointermove',e=>{
  if(grab.id!==e.pointerId||busy)return
  let dx=e.clientX-grab.x,dy=e.clientY-grab.y
  if(state==='wide'){
+  // Hand over the current angle to the drag without snapping to the end pose.
+  if(arrival?.orbit&&Math.hypot(dx,dy)>=9){
+   grab.az+=pose[4]-views.wide[4];grab.el+=pose[5]-views.wide[5]
+   arrival.orbit=false
+  }
   az=clamp(grab.az-1.67*dx/innerWidth,-.772,.48);el=clamp(grab.el+dy/innerHeight*.86,-.139,.259)
  }else if(state==='coin'){
   let {to,pos}=grab,xx=to.x-pos.x,yy=to.y-pos.y
@@ -406,7 +442,7 @@ window.addEventListener('keydown',e=>{
   }
   return
  }
- if(e.key==='Escape'&&!busy){if(state==='tear'){tear();return}if(looking||state!=='wide')home(looking&&returnToBook);else {az=0;el=0}}
+ if(e.key==='Escape'&&!busy){if(state==='tear'){tear();return}if(looking||state!=='wide')home(looking&&returnToBook);else {endArrival(true);az=0;el=0}}
  if((e.key===' '||e.key==='Enter')&&document.activeElement?.tagName!=='BUTTON'&&!e.repeat){e.preventDefault();action()}
  if(!busy&&state==='wide'&&letters.includes(e.key.toUpperCase())&&e.key.length===1){const k=letters.indexOf(e.key.toUpperCase());pick(k===selection?-1:k)}
  if(looking&&e.key===' ')reaction?.play()
@@ -434,13 +470,16 @@ function render(t){
  }else{
   if(!busy&&state==='coin'){if(!grab)slide*=Math.exp(-dt*13);pay.place(slide,0,0,Math.sin(clock*2.7)*.012,mobile())}
   if(!busy&&state==='twist'&&!grab&&turn>.00001)rotateGrip(turn*Math.exp(-dt*11))
-  let a=state==='wide'&&!busy?.018*Math.sin(clock*.54):0
+  if(arrival)advanceArrival(Math.max(0,dt))
+  const drift=state==='wide'&&!busy&&!reducedMotion?.matches
+  const a=drift ? .018*Math.sin(clock*.54) : 0
   frame(cam,pose,az+a,el)
   r.render(scene,cam)
   if(!cursor.hidden)placeCursor()
  }
 }
 pick(-1,false);applyLanguage()
+advanceArrival(0)
 frame(cam,pose)
 async function start(){
  // Submit the cabinet materials for parallel compilation before the first visible frame.
@@ -452,6 +491,7 @@ async function start(){
  performance.mark("rendered")
  r.shadowMap.autoUpdate=false
  $('loader').classList.add('done')
+ lastTime=performance.now()
  requestAnimationFrame(render)
 }
 start()

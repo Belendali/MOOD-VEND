@@ -20,7 +20,10 @@ const aim=async()=>{
  if(mob)await p.touchscreen.tap(x+6,y+6)
  else await p.mouse.click(x+8,y+5)
 }
-await wait('wide');await sleep(805);await shot('start')
+await wait('wide')
+// Capture the settled wide shot, even on devices that draw the entry slowly.
+await p.waitForFunction(()=>document.querySelector('#guideCursor').style.opacity==='')
+await shot('start')
 assert.equal(await p.locator('#filter,#choose,#photo,#bottom,#action,#tabs').count(),0)
 await click('#collection')
 assert.equal(await p.locator('#cards button:disabled').count(),24)
