@@ -43,7 +43,7 @@ export const copy={
   html:'en',title:'MOOD VEND · Blind Box Vending Machine',language:'Switch to Chinese',sound:'Sound effects',
   collection:'Collection',close:'Close collection',got:'Collected',missing:'Not yet',new:'New find!',repeat:'Hello again!',
   sets:english.map(s=>s.toLowerCase().replace(/\b[a-z]/g,c=>c.toUpperCase())),stories:enStories,
-  back:'Machine',return:'Back',next:'Continue',again:'Draw again',choose:'Pick this series',view:'Collection',
+  back:'Machine',return:'Back',next:'Continue',again:'Draw again',another:'Draw another',view:'Collection',
   hint:'Drag to rotate · Tap to animate',guide:'Drag the table to turn · Scroll or pinch to zoom · Tap a figure to view',empty:'Open a blind box to collect your first figure',
   browse:'Drag to look around. Tap a figure to select its series.',rotate:'Drag to rotate ',
   action:{wide:'Move closer',coin:'Insert coin',twist:'Turn knob',chute:'Pick up the box',tear:'Pull the seal to the right'},
@@ -52,7 +52,7 @@ export const copy={
  zh:{
   html:'zh-Hans',title:'MOOD VEND · 青年状态贩售机',language:'切换到英文',sound:'音效',
   collection:'玩偶图鉴',close:'关闭图鉴',got:'已收集',missing:'未抽到',new:'新收集！',repeat:'又见面了！',
-  sets,stories,back:'全景',return:'返回图鉴',next:'继续',again:'再抽一次',choose:'选这套去抽',view:'查看图鉴',
+  sets,stories,back:'全景',return:'返回图鉴',next:'继续',again:'再抽一次',another:'再抽一个',view:'查看图鉴',
   hint:'拖动旋转 · 轻点互动',guide:'拖动桌面旋转 · 滚轮或双指缩放 · 轻点已获得的玩偶查看',empty:'打开盲盒，收集第一只玩偶',
   browse:'拖动环视，点击玩偶选择所在系列',rotate:'拖动旋转 ',
   action:{wide:'靠近投币口',coin:'投一枚币',twist:'转动旋钮',chute:'取出盲盒',tear:'向右撕开封条'},

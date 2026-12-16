@@ -103,7 +103,7 @@ function toyCopy(){
  $('sticker').textContent=code(i);$('setName').textContent=ui.sets[k]
  $('en').textContent='MOOD VEND   /   '+english[k]
  $('stamp').textContent=returnToBook?ui.got:seen?ui.repeat:ui.new
- $('again').textContent=returnToBook?ui.choose:ui.again
+ $('again').textContent=returnToBook?ui.another:ui.again
  $('viewAll').textContent=ui.view
 }
 // Reuse the same control within the native modal while the rest of the page is inert.
@@ -171,7 +171,7 @@ async function home(toBook=false){
 }
 $('back').onclick=()=>home(looking&&returnToBook)
 $('again').onclick=async()=>{
- if(returnToBook){pick(Math.floor(chosen/3));await home();return}
+ if(returnToBook)pick(Math.floor(chosen/3))
  await home();approach()
 }
 async function approach(){
