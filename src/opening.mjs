@@ -1,31 +1,10 @@
 import * as T from 'three'
-import {glove} from './payment.mjs'
-import {group,box,mat,limb,ring,drum,V,PI} from './shape.mjs'
+import {glove,support} from './glove.mjs'
+import {group,box,V,PI} from './shape.mjs'
 import {sfx} from './sound.mjs'
 
 const clamp=x=>Math.max(0,Math.min(1,x)),smooth=x=>{x=clamp(x);return x*x*(3-2*x)}
 const mix=T.MathUtils.lerp
-// Thumb rests on the front of the carton, with the fingers curling up under its base.
-function support(parent){
- const hand=group(parent),fabric=mat(0xf15917,.56),edge=mat(0xff832e,.58),skin=mat(0xffb486,.49)
- limb(hand,skin,[[-1.52,-1.51,.8,.23],[-.987,-.946,.611,.185],[-.53,-.536,.243,.144],[-.392,-.432,.125,.139]])
- const palm=group(hand,-.413,-.391,.079);palm.rotation.z=-.64
- box(palm,fabric,0,0,0,.38,.376,.541,.151,6)
- box(palm,edge,0,-.14,0,.366,.123,.462,.061,5)
- for(let k=-4;k<=4;k++)box(palm,fabric,k*.032,-.14,.227,.018,.096,.012,.006)
- limb(hand,fabric,[[-.45,-.402,.206,.101],[-.462,-.303,.269,.106],[-.424,-.213,.35,.088],[-.384,-.181,.373,.075]])
- limb(hand,skin,[[-.409,-.201,.366,.062],[-.358,-.165,.395,.068],[-.319,-.148,.405,.066],[-.289,-.135,.408,.057],[-.266,-.126,.41,.037],[-.258,-.122,.41,.018],[-.255,-.121,.41,0]],32,26)
- const cuff=group(hand,-.384,-.181,.373)
- cuff.quaternion.setFromUnitVectors(V(0,1,0),V(.051,.036,.029).normalize())
- drum(cuff,edge,0,0,0,.077,.08,.024,36)
- ring(cuff,fabric,0,.01,0,.072,.0055).rotation.x=PI/2
- for(let j=0;j<4;j++){
-  const z=.24-j*.135,end=-.036+Math.abs(j-1)*-.039
-  limb(hand,fabric,[[-.393,-.431,z,.077],[-.297,-.442,z,.078],[-.194,-.434,z,.069]])
-  limb(hand,skin,[[-.21,-.436,z,.064],[-.128,-.422,z,.064],[end-.054,-.399,z,.056],[end-.012,-.396,z,.031],[end,-.396,z,0]])
- }
- return hand
-}
 function confetti(parent){
  const g=group(parent)
  const bits=Array.from({length:52},(_,i)=>{
@@ -54,7 +33,8 @@ export function opening({r,scene,cam,prize,studioCam,holder,base,figs,m,frameStu
  const bg=document.createElement('canvas')
  bg.id='stationBlur';bg.setAttribute('aria-hidden','true')
  const left=support(box3),right=group(box3)
- glove(right,true);right.scale.setScalar(.565)
+ const pinch=glove(right,true)
+ right.scale.setScalar(.565)
  const burst=confetti(prize)
  const dust=Array.from({length:24},(_,i)=>box(box3,i%2?0xffdc8c:0xfff1ce,0,0,0,.008+(i%4)*.002,.004,.003))
  const glow=new T.PointLight(0xffbc50,0,1.18,2)
@@ -99,7 +79,8 @@ export function opening({r,scene,cam,prize,studioCam,holder,base,figs,m,frameStu
   box3.rotation.set(.04*t+.073*lean-.189*fall,mix(angle,-.221,t)+.22*lean-.046*f,.019*t-.047*lean+.021*Math.sin(24*p)*lean-.145*fall)
   left.visible=t>.001&&fall<1
   const approach=1-smooth(arrival/.77)
-  left.position.set(-approach*.65,-approach*.84,approach*.346)
+  left.position.set(-approach*.39,-approach*.77,approach*.18)
+  pinch(smooth((arrival-.57)/.43))
   const end=parcel.zip.bend(p,grip,f)
   right.visible=arrival>.12&&f<1
   const reach=1-smooth((arrival-.12)/.88)

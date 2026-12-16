@@ -50,5 +50,5 @@
 用 Node.js 在项目目录运行 `npm ci` 安装开发依赖。仅体验作品无需安装。每次修改后使用 `npm run build` 重建离线 HTML。如果另有本地概念图 `design/A.jpg` 至 `design/H.jpg`，可用 `npm run compress` 生成 WebP 副本。
 
 - 在 src/locale.mjs 修改日文标牌和中英文界面，在 src/catalog.mjs 修改陈列款式、中文名字和独白，在 src/figures.mjs 和 src/poses.mjs 修改造型。图鉴的灯光、旋转与脚底投影在 src/gallery.mjs，点按反应在 src/reactions.mjs。改变几何结构后，先运行 `npm run bake` 重新计算阴影，再构建网页。运行 `npm run models` 可重新导出 GLB。
-- 在 src/vendor.mjs、src/ink.mjs 和 src/station.mjs 修改机身、贴纸与环境。在 src/carton.mjs 调整折盖和封条，在 src/opening.mjs 调整开盒镜头、手势和玩偶出场。其余镜头在 src/stage.mjs，操作时序在 src/app.mjs，音效在 src/sound.mjs。
+- 在 src/vendor.mjs、src/ink.mjs 和 src/station.mjs 修改机身、贴纸与环境。在 src/glove.mjs 修改手套轮廓、针织纹理、布章和手指姿势，在 src/payment.mjs 调整投币轨迹。在 src/carton.mjs 调整折盖和封条，在 src/opening.mjs 调整开盒镜头、捏合时机和玩偶出场。其余镜头在 src/stage.mjs，操作时序在 src/app.mjs，音效在 src/sound.mjs。
 - 在装有 Chrome 的机器上运行 `npm test` 可检查桌面和手机尺寸的完整流程。运行 `node verify.mjs` 检查全部款式，`npm run perf` 测试本机全景、拖动和投币时的帧率。运行 `npm run film` 可录制演示。录制时预设已收集 7 款，再抽取「分身乏术」，平时体验按所选系列随机抽取。运行 `node audit.mjs` 可以用当前造型重建四面图和检查页，逐款说明在 audit.mjs 中维护。
